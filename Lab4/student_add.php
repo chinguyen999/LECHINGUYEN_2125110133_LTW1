@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . "/dao/StudentDAO.php";
+// require_once __DIR__ . "/dao/StudentDAO.php";      // MySQLi (Lab 04)
+require_once __DIR__ . "/dao/StudentDAOPDO.php";       // PDO (Lab 05)
 require_once __DIR__ . "/functions/helpers.php";
 
-$studentDAO  = new StudentDAO();
 $errors      = [];
 $studentCode = "";
 $fullName    = "";
@@ -15,20 +15,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $phone       = trim($_POST["phone"] ?? "");
     $gender      = $_POST["gender"] ?? "";
 
-    $errors = validateStudent([
-        "studentCode" => $studentCode,
-        "fullName"    => $fullName,
-        "phone"       => $phone,
-        "gender"      => $gender,
-    ], $studentDAO);
+    try {
+        $studentDAO = new StudentDAOPDO();
+        $errors = validateStudent([
+            "studentCode" => $studentCode,
+            "fullName"    => $fullName,
+            "phone"       => $phone,
+            "gender"      => $gender,
+        ], $studentDAO);
 
-    if (count($errors) === 0) {
-        $student = new Student($studentCode, $fullName, $phone === "" ? null : $phone, $gender);
-        if ($studentDAO->insert($student)) {
-            header("Location: student_index.php?msg=added");
-            exit;
+        if (count($errors) === 0) {
+            $student = new Student($studentCode, $fullName, $phone === "" ? null : $phone, $gender);
+            if ($studentDAO->insert($student)) {
+                header("Location: student_index.php?msg=added");
+                exit;
+            }
+            $errors[] = "Thêm sinh viên thất bại!";
         }
-        $errors[] = "Thêm sinh viên thất bại!";
+    } catch (PDOException $e) {
+        $errors[] = "Lỗi cơ sở dữ liệu: " . $e->getMessage();
     }
 }
 

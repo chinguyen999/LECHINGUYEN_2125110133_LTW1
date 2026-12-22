@@ -8,11 +8,11 @@ function h(?string $value): string
 /**
  * Kiểm tra dữ liệu sinh viên (dùng cho cả Thêm và Sửa).
  * @param array      $data      studentCode, fullName, phone, gender (đã trim)
- * @param StudentDAO $dao
+ * @param StudentDAO|StudentDAOPDO $dao
  * @param int        $excludeId id sinh viên đang sửa (0 nếu là thêm mới)
  * @return array danh sách lỗi (rỗng nếu hợp lệ)
  */
-function validateStudent(array $data, StudentDAO $dao, int $excludeId = 0): array
+function validateStudent(array $data, $dao, int $excludeId = 0): array
 {
     $errors = [];
 

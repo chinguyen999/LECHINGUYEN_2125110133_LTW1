@@ -1,9 +1,20 @@
 <?php
-require_once __DIR__ . "/dao/StudentDAO.php";
+// Sử dụng MySQLi (Lab 04) - giữ lại, không xóa
+// require_once __DIR__ . "/dao/StudentDAO.php";
+// $studentDAO = new StudentDAO();
+
+// Sử dụng PDO (Lab 05)
+require_once __DIR__ . "/dao/StudentDAOPDO.php";
 require_once __DIR__ . "/functions/helpers.php";
 
-$studentDAO = new StudentDAO();
-$students   = $studentDAO->getAll();
+$students = [];
+$error = "";
+try {
+    $studentDAO = new StudentDAOPDO();
+    $students = $studentDAO->getAll();
+} catch (PDOException $e) {
+    $error = "Lỗi: " . $e->getMessage();
+}
 
 $messages = [
     "added"   => "Thêm sinh viên thành công.",
@@ -22,6 +33,9 @@ require_once __DIR__ . "/includes/header.php";
             <a href="student_add.php" class="btn btn-primary">Thêm sinh viên</a>
         </div>
 
+        <?php if ($error !== ""): ?>
+            <div class="alert alert-danger"><?= h($error) ?></div>
+        <?php endif; ?>
         <?php if ($msg !== ""): ?>
             <div class="alert alert-success"><?= h($msg) ?></div>
         <?php endif; ?>
@@ -51,7 +65,6 @@ require_once __DIR__ . "/includes/header.php";
                         <td>
                             <a href="student_detail.php?id=<?= $student->id ?>" class="btn btn-info btn-sm">Chi tiết</a>
                             <a href="student_edit.php?id=<?= $student->id ?>" class="btn btn-warning btn-sm">Sửa</a>
-                            <!-- Xóa: gửi bằng POST + hỏi xác nhận bằng confirm() -->
                             <form action="student_delete.php" method="post" class="d-inline"
                                   onsubmit="return confirm('Bạn có chắc chắn muốn xóa sinh viên này?');">
                                 <input type="hidden" name="id" value="<?= $student->id ?>">

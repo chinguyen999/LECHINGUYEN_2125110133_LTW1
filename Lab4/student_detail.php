@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . "/dao/StudentDAO.php";
+// require_once __DIR__ . "/dao/StudentDAO.php";      // MySQLi (Lab 04)
+require_once __DIR__ . "/dao/StudentDAOPDO.php";       // PDO (Lab 05)
 require_once __DIR__ . "/functions/helpers.php";
 
 if (!isset($_GET["id"])) {
@@ -7,16 +8,24 @@ if (!isset($_GET["id"])) {
     exit;
 }
 
-$studentDAO = new StudentDAO();
 $id = (int)$_GET["id"];
-$student = $studentDAO->getById($id);
+$student = null;
+$error = "";
+try {
+    $studentDAO = new StudentDAOPDO();
+    $student = $studentDAO->getById($id);
+} catch (PDOException $e) {
+    $error = "Lỗi: " . $e->getMessage();
+}
 
 $pageTitle = "Chi tiết sinh viên";
 require_once __DIR__ . "/includes/header.php";
 ?>
 <main class="container my-5">
     <section class="mb-5">
-        <?php if ($student === null): ?>
+        <?php if ($error !== ""): ?>
+            <div class="alert alert-danger"><?= h($error) ?></div>
+        <?php elseif ($student === null): ?>
             <div class="alert alert-warning">Không tìm thấy thông tin sinh viên!</div>
         <?php else: ?>
             <h2 class="mb-4">Chi tiết sinh viên</h2>
